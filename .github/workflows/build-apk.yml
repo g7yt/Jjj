@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -19,8 +22,18 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: |
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          SDKMANAGER="$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager not found under $SDK_DIR/cmdline-tools"
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platform-tools" > /dev/null || true
 
       - name: Ensure debug keystore exists
         run: |
@@ -41,9 +54,21 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:assembleDebug --no-daemon
 
+      - name: Prepare APK filename
+        run: cp app/build/outputs/apk/debug/app-debug.apk OpenForge-AI-v1.0-debug.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: OpenForge-AI-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: OpenForge-AI-v1.0-debug
+          path: OpenForge-AI-v1.0-debug.apk
           if-no-files-found: error
+
+      - name: Create GitHub Release with direct APK download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" OpenForge-AI-v1.0-debug.apk \
+            --title "OpenForge AI v1.0 (#${GITHUB_RUN_NUMBER})" \
+            --notes "Direct APK download for OpenForge AI v1.0. Note: For Google Sign-In on this GitHub-built APK, register its debug SHA-1 in Firebase, or export the APK directly from AI Studio Settings."
