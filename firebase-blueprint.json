@@ -1,0 +1,121 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile, model preferences, and favorite model IDs. Never stores provider API keys.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "email": { "type": "string", "description": "Optional user email address." },
+        "photoUrl": { "type": "string", "description": "Optional profile avatar URL." },
+        "defaultModelId": { "type": "string", "description": "Default model ID for chat." },
+        "preferredCodingModelId": { "type": "string", "description": "Preferred coding model ID." },
+        "fallbackEnabled": { "type": "boolean", "description": "Whether Smart Router automatic failover is enabled." },
+        "defaultSystemPrompt": { "type": "string", "description": "Default system instruction for chats." },
+        "defaultTemperature": { "type": "number", "description": "Default generation temperature (0.0 to 2.0)." },
+        "defaultMaxTokens": { "type": "integer", "description": "Default max output tokens." },
+        "themeMode": { "type": "string", "enum": ["OBSIDIAN", "SLATE", "LIGHT"], "description": "Selected visual theme." },
+        "favoriteModelIds": { "type": "array", "description": "Bounded list of favorited model IDs (max 100)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "A single-model or multi-model AI chat conversation owned by a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Conversation title." },
+        "modelIds": { "type": "array", "description": "Selected model IDs (1 to 4 entries)." },
+        "mode": { "type": "string", "enum": ["SINGLE", "MULTI"], "description": "Chat comparison mode." },
+        "systemPrompt": { "type": "string", "description": "Optional custom system prompt." },
+        "temperature": { "type": "number", "description": "Optional generation temperature." },
+        "maxTokens": { "type": "integer", "description": "Optional max output tokens." },
+        "lastMessagePreview": { "type": "string", "description": "Short preview snippet of the latest message." },
+        "fallbackNotice": { "type": "string", "description": "Notice when fallback routing occurred." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "title", "modelIds", "mode", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message inside a conversation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "role": { "type": "string", "enum": ["user", "assistant", "system"], "description": "Message author role." },
+        "content": { "type": "string", "description": "Markdown text body." },
+        "modelId": { "type": "string", "description": "Model ID that produced assistant message." },
+        "providerName": { "type": "string", "description": "Provider display name." },
+        "attachmentName": { "type": "string", "description": "Optional attached document name." },
+        "attachmentPreview": { "type": "string", "description": "Optional text excerpt of attachment." },
+        "tokenEstimate": { "type": "integer", "description": "Estimated token count." },
+        "fallbackUsed": { "type": "boolean", "description": "True if served by a fallback model." },
+        "demoMode": { "type": "boolean", "description": "True if simulated in Demo Mode without an API key." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "role", "content", "createdAt", "updatedAt"]
+    },
+    "ForgeProject": {
+      "title": "ForgeProject",
+      "description": "AI-generated or template software project in Vibe Coding Studio.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "name": { "type": "string", "description": "Project name." },
+        "description": { "type": "string", "description": "Project summary." },
+        "category": { "type": "string", "description": "Project category label." },
+        "techStack": { "type": "string", "description": "Comma-separated tech stack summary." },
+        "templateId": { "type": "string", "description": "Optional starter template ID." },
+        "entryFile": { "type": "string", "description": "Entry file path for WebView preview." },
+        "fileCount": { "type": "integer", "description": "Cached file count." },
+        "lastOpenedAt": { "type": "string", "format": "date-time", "description": "Last opened timestamp." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "name", "description", "category", "techStack", "createdAt", "updatedAt"]
+    },
+    "ProjectFile": {
+      "title": "ProjectFile",
+      "description": "A source code file or folder inside a ForgeProject.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "path": { "type": "string", "description": "Relative POSIX path inside project." },
+        "language": { "type": "string", "description": "Syntax highlighting language tag." },
+        "content": { "type": "string", "description": "UTF-8 file contents." },
+        "entryType": { "type": "string", "enum": ["FILE", "FOLDER"], "description": "File or folder marker." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "path", "language", "content", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "User profile and non-secret workspace preferences."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "Conversation" },
+      "description": "User-scoped single and multi-model AI conversations."
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "ChatMessage" },
+      "description": "Messages belonging to a user conversation."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "ForgeProject" },
+      "description": "User-scoped Vibe Coding software projects."
+    },
+    "/users/{userId}/projects/{projectId}/files/{fileId}": {
+      "schema": { "$ref": "ProjectFile" },
+      "description": "Source files belonging to a ForgeProject."
+    }
+  }
+}

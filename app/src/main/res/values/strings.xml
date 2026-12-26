@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">OpenForge AI</string>
+    <string name="welcome_headline">Build anything with AI.</string>
+    <string name="welcome_subhead">One workspace. Multiple AI models. Free-first access.</string>
+    <string name="composer_placeholder">What do you want to create today?</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="demo_mode_badge">Demo Mode</string>
+    <string name="smart_router_badge">Smart Router</string>
+    <string name="cd_openforge_logo">OpenForge AI logo</string>
+    <string name="cd_open_drawer">Open navigation menu</string>
+    <string name="cd_send_prompt">Send prompt</string>
+    <string name="cd_stop_streaming">Stop generation</string>
+    <string name="cd_attach_file">Attach text or code file</string>
+    <string name="cd_copy_code">Copy code</string>
+    <string name="cd_favorite_model">Toggle favorite model</string>
+    <string name="cd_export_zip">Export project as ZIP</string>
+    <string name="cd_run_preview">Refresh live preview</string>
+    <string name="cd_new_file">Create new file</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "OpenForge AI",
+  "description": "Free-first AI workspace with model discovery, streaming multi-model chat, Vibe Coding Studio, code editor, isolated WebView sandbox, and ZIP export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
